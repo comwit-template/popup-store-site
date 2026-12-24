@@ -2,16 +2,38 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 포스터의 색 셋. 다른 분위기로 만들 때 여기부터 바꾼다. 화면 파일은 고치지 않아도 된다. */
+:root {
+  /* 첫날, 둘째 날, 셋째 날의 바탕. 네 번째 날은 다시 첫 색이다. */
+  --poster-red: #a23a26;
+  --poster-white: #ffffff;
+  --poster-black: #0f0f0f;
+  /* 흰 바탕에서 한 단계 낮은 글씨 */
+  --quiet: #5c5c5c;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  /* 단추와 관리자도 같은 색을 쓴다. */
+  --brand: #0f0f0f;
+  --brand-foreground: #ffffff;
+  --brand-strong: #a23a26;
+  --brand-ink: #0f0f0f;
+  --brand-surface: #f1f1f1;
+  --ring: #a23a26;
+  --surface-subtle: #f3f3f3;
+  --destructive: #a23a26;
+  --destructive-strong: #7f2c1c;
+  --radius-scale: 0;
+  --pill-radius: 0px;
+  --glass-dense-opacity: 1;
+}
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+@theme inline {
+  --color-poster-red: var(--poster-red);
+  --color-poster-white: var(--poster-white);
+  --color-poster-black: var(--poster-black);
+  --color-quiet: var(--quiet);
+  /* 요일, 이름, 숫자는 리그 고딕. 한글은 프리텐다드. */
+  --font-poster: "League Gothic Variable", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+}
 
 @layer base {
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or

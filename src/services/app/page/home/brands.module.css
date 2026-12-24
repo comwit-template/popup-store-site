@@ -1,0 +1,220 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  padding: 56px var(--side) 24px;
+}
+.filter {
+  display: flex;
+  gap: 24px;
+}
+.filter button {
+  min-height: 44px;
+  color: var(--quiet);
+  font-family: var(--font-poster);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.filter button:first-child {
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+.filter button[aria-pressed='true'] {
+  color: var(--poster-red);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.grid li > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.grid li > button:active {
+  transform: none;
+}
+.grid img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.caption {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 10px;
+  padding: 14px 14px 30px;
+}
+.caption strong {
+  grid-column: 1 / -1;
+  font-family: var(--font-poster);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+}
+.caption span {
+  font-size: 16px;
+}
+.caption em {
+  color: var(--poster-red);
+  font-family: var(--font-poster);
+  font-size: 19px;
+  font-style: normal;
+}
+.grid li > button:hover strong {
+  color: var(--poster-red);
+}
+
+/* 브랜드 하나. 유리 창의 자리와 크기를 덮는다. */
+.dialog {
+  display: block !important;
+  gap: 0 !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh;
+  padding: 0 !important;
+  overflow-y: auto;
+  background: var(--poster-white) !important;
+  box-shadow: none !important;
+  color: var(--poster-black);
+  word-break: keep-all;
+}
+.dialog::before,
+.dialog::after {
+  display: none !important;
+}
+.shot {
+  width: 100%;
+  height: auto;
+}
+.text {
+  padding: 26px 20px calc(34px + env(safe-area-inset-bottom));
+}
+.name {
+  font-family: var(--font-poster);
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1;
+}
+.body {
+  margin-top: 14px;
+  color: var(--poster-black);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.items {
+  margin-top: 24px;
+  font-size: 16px;
+}
+.items > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid rgb(15 15 15 / 0.16);
+}
+.items dd {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgb(15 15 15 / 0.16);
+  color: var(--poster-red);
+  font-size: 16px;
+  font-weight: 700;
+}
+.go {
+  width: 100%;
+  min-height: 60px;
+  margin-top: 26px;
+  background: var(--poster-black);
+  color: var(--poster-white);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.go:hover {
+  background: var(--poster-red);
+}
+.close {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 56px;
+  height: 56px;
+  background: var(--poster-white);
+  color: var(--poster-black);
+  cursor: pointer;
+}
+.close svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (min-width: 900px) {
+  .head {
+    padding-top: 104px;
+  }
+  .filter button {
+    font-size: 34px;
+  }
+  .grid {
+    grid-template-columns: repeat(var(--across), 1fr);
+  }
+  .caption {
+    padding: 18px 18px 44px;
+  }
+  .caption strong {
+    font-size: 34px;
+  }
+  .dialog {
+    display: grid !important;
+    grid-template-columns: 540px 460px;
+    width: 1000px !important;
+    height: auto;
+    max-height: 92dvh;
+  }
+  .shot {
+    height: 100%;
+    object-fit: cover;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    padding: 40px 36px 36px;
+  }
+  .name {
+    padding-right: 40px;
+    font-size: 64px;
+  }
+  .go {
+    margin-top: auto;
+  }
+  .when {
+    margin-bottom: 26px;
+  }
+  .close {
+    position: absolute;
+  }
+}
+@media (min-width: 900px) and (max-width: 1060px) {
+  .dialog {
+    grid-template-columns: 1fr 1fr;
+    width: calc(100vw - 48px) !important;
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- 공유 이미지의 원본. 이름, 날짜, 물건 사진을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "League Gothic";
+    font-stretch: 75% 100%;
+    src: url("../../node_modules/@fontsource-variable/league-gothic/files/league-gothic-latin-wdth-normal.woff2");
+  }
+  body {
+    display: grid;
+    grid-template: 104px 1fr / repeat(3, 1fr);
+    width: 1200px;
+    height: 630px;
+    margin: 0;
+    overflow: hidden;
+    background: #fff;
+    color: #0f0f0f;
+    font-family: "League Gothic";
+  }
+  header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    font-size: 72px;
+    line-height: 1;
+  }
+  header span {
+    font-size: 48px;
+  }
+  div {
+    position: relative;
+    overflow: hidden;
+  }
+  /* 글자 폭과 자간은 src/services/app/_components/poster-type.ts 가 계산한 값이다. */
+  b {
+    position: absolute;
+    top: -30px;
+    left: 14px;
+    font-size: 558px;
+    font-weight: 400;
+    line-height: 0.93;
+    white-space: nowrap;
+  }
+  img {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    height: 420px;
+    translate: -50% 0;
+  }
+  .red {
+    background: #a23a26;
+  }
+  .white b {
+    color: #a23a26;
+  }
+  .black {
+    background: #0f0f0f;
+    color: #fff;
+  }
+</style>
+<header>Three Days Only <span>4.9 – 4.11</span></header>
+<div class="red"><b style="font-stretch: 100%; letter-spacing: 0.0185em; margin-left: -0.04em">Fri</b><img src="../../public/site/fri.webp" /></div>
+<div class="white"><b style="font-stretch: 77.6%; margin-left: -0.004em">Sat</b><img src="../../public/site/sat.webp" /></div>
+<div class="black"><b style="font-stretch: 75%; margin-left: -0.002em">Sun</b><img src="../../public/site/sun.webp" /></div>

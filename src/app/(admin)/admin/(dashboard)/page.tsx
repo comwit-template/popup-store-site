@@ -1,5 +1,5 @@
-import AdminDashboard from '@/services/admin/page/dashboard'
+import Visits from '@/services/admin/page/visits'
 
 export default function Page() {
-  return <AdminDashboard />
+  return <Visits />
 }

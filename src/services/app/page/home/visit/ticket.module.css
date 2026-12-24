@@ -1,0 +1,179 @@
+.wrap {
+  padding: 32px var(--side) 72px;
+}
+.ticket {
+  position: relative;
+  max-width: 460px;
+  margin: 0 auto;
+  background: var(--ground);
+  color: var(--text);
+  outline: none;
+  filter: drop-shadow(0 1px 0 rgb(15 15 15 / 0.2)) drop-shadow(0 22px 26px rgb(15 15 15 / 0.2));
+}
+.ticket[data-fresh='true'] {
+  animation: print 900ms cubic-bezier(0.2, 0.75, 0.15, 1) both;
+}
+.picture {
+  container-type: size;
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.picture :global(span) > img {
+  bottom: 16px;
+}
+.picture :global(span) > span {
+  top: 22px;
+  /* 입장권에서는 넓은 화면에서도 언제나 폭에 맞춘다(posters.module.css 와 같은 계산). */
+  font-size: calc(92.8cqw / 0.666);
+}
+.stub {
+  padding: 26px 22px 28px;
+  border-top: 3px dashed var(--poster-white);
+}
+.ticket[data-tone='white'] .stub {
+  border-color: rgb(15 15 15 / 0.35);
+}
+.event {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-poster);
+  font-size: 25px;
+  line-height: 1;
+}
+.time {
+  display: flex;
+  gap: 0.22em;
+  margin-top: 18px;
+  color: var(--letter);
+  font-family: var(--font-poster);
+  font-size: clamp(88px, 27vw, 118px) !important;
+  font-weight: 400 !important;
+  line-height: 0.84 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap;
+}
+.stub dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  margin-top: 26px;
+}
+.stub dt {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.stub dd {
+  max-width: 11em;
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.stub .hours {
+  white-space: nowrap;
+}
+.stub div:last-child dd {
+  max-width: none;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 460px;
+  margin: 28px auto 0;
+}
+.actions button {
+  flex: 1 1 40%;
+  min-height: 58px;
+  background: var(--poster-black);
+  color: var(--poster-white);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.actions button + button {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--poster-black);
+  color: var(--poster-black);
+}
+.actions p {
+  flex-basis: 100%;
+  margin-top: 16px;
+  color: var(--quiet);
+  font-size: 15px;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .wrap {
+    padding: 72px var(--side) 112px;
+  }
+  .ticket {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    max-width: 1080px;
+    min-height: 480px;
+  }
+  .picture {
+    aspect-ratio: auto;
+  }
+  .stub {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 34px 40px 36px;
+    border-top: 0;
+    border-left: 3px dashed var(--poster-white);
+  }
+  .event {
+    font-size: 32px;
+  }
+  .time {
+    margin: 0;
+    font-size: clamp(112px, 12.6vw, 186px) !important;
+  }
+  .stub dl {
+    grid-template-columns: auto auto auto 1.4fr;
+    gap: 36px;
+    margin: 0;
+  }
+  .actions {
+    justify-content: flex-start;
+    align-items: center;
+    max-width: 1080px;
+  }
+  .actions button {
+    flex: 0 0 180px;
+  }
+  .actions p {
+    flex: 1;
+    margin: 0 0 0 24px;
+    text-align: left;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .ticket {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+  .stub dl {
+    gap: 24px;
+  }
+}
+
+/* 위에서부터 찍혀 나온다. */
+@keyframes print {
+  from {
+    clip-path: inset(0 -40px 100% -40px);
+    translate: 0 -34px;
+  }
+  to {
+    clip-path: inset(-10px -40px -60px -40px);
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket {
+    animation: none !important;
+  }
+}

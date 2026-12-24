@@ -1,39 +1,34 @@
 'use client'
 
-import { LayoutDashboardIcon, UserRoundCogIcon } from '@comwit/ui/icons'
+import { ClockIcon, PencilIcon, UserRoundCogIcon } from '@comwit/ui/icons'
 
-import { BrandMark } from '@/lib/components/brand-mark'
 import { adminRoutes } from '@/lib/admin-routes'
 import { useAdminUser } from '@/services/admin/state/user'
 import { AdminShell, type AdminNavGroup } from '@/services/admin/_components'
 
-// TODO: Add real menu groups/items; group labels display uppercase in the sidebar.
-//   { label: 'Operations', items: [{ label, href, icon }, ...] }, { label: 'Settings', items: [...] }
 const navGroups: AdminNavGroup[] = [
   {
-    label: '운영',
+    label: '행사',
     items: [
-      {
-        label: '대시보드',
-        href: adminRoutes.dashboard,
-        icon: LayoutDashboardIcon,
-      },
+      { label: '방문 신청', href: adminRoutes.dashboard, icon: ClockIcon },
+      { label: '내용 고치기', href: adminRoutes.site, icon: PencilIcon },
     ],
   },
   {
     label: '설정',
-    items: [
-      { label: '내 계정', href: adminRoutes.account, icon: UserRoundCogIcon },
-    ],
+    items: [{ label: '내 계정', href: adminRoutes.account, icon: UserRoundCogIcon }],
   },
 ]
 
 const adminBrand = (
-  <span className="flex items-center gap-1.5">
-    <BrandMark size={28} />
-    <span className="text-title-md leading-none font-bold text-foreground">
-      Admin
+  <span className="flex items-center gap-3 text-title-md leading-none font-bold text-foreground">
+    {/* 포스터 세 장 */}
+    <span className="flex h-6 border border-poster-black" aria-hidden="true">
+      <i className="w-2 bg-poster-red" />
+      <i className="w-2 bg-poster-white" />
+      <i className="w-2 bg-poster-black" />
     </span>
+    행사 관리
   </span>
 )
 

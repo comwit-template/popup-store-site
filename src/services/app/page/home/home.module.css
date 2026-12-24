@@ -1,0 +1,382 @@
+/* 색은 셋뿐이다. data-tone 이 바탕과 글씨, 포스터 글자의 색을 함께 정한다. */
+.page {
+  --strip: 72px;
+  --side: 28px;
+  background: var(--poster-white);
+  color: var(--poster-black);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.page :global([data-tone='red']) {
+  --ground: var(--poster-red);
+  --text: var(--poster-white);
+  --letter: var(--poster-black);
+}
+.page :global([data-tone='white']) {
+  --ground: var(--poster-white);
+  --text: var(--poster-black);
+  --letter: var(--poster-red);
+}
+.page :global([data-tone='black']) {
+  --ground: var(--poster-black);
+  --text: var(--poster-white);
+  --letter: var(--poster-white);
+}
+.section {
+  scroll-margin-top: var(--strip);
+}
+.section h2 {
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+/* 맨 위 한 줄 */
+.strip {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--strip);
+  padding-left: var(--side);
+  background: var(--poster-white);
+}
+.strip h1 {
+  font-family: var(--font-poster);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* g, y 의 아랫부분이 잘리지 않게 */
+  padding-block: 0.1em;
+}
+.strip > p {
+  font-family: var(--font-poster);
+  font-size: 25px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.strip nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+.strip nav a {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.strip nav a:not(.stripAction):hover {
+  color: var(--poster-red);
+}
+.strip nav .stripAction {
+  margin-left: 14px;
+  padding: 0 30px;
+  background: var(--poster-black);
+  color: var(--poster-white);
+  transition: background-color 200ms;
+}
+.strip nav .stripAction:hover {
+  background: var(--poster-red);
+}
+
+/* 알아둘 것 */
+.guide {
+  display: grid;
+  background: var(--poster-black);
+  color: var(--poster-white);
+}
+.guide > img {
+  width: 100%;
+  height: auto;
+}
+.guide > div {
+  align-self: center;
+  padding: 72px var(--side);
+}
+.rows {
+  margin-top: 40px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.rows > div {
+  display: grid;
+  grid-template-columns: 5.4em 1fr;
+  padding: 18px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+.rows dt {
+  font-weight: 700;
+}
+
+/* 오시는 길 */
+.place > div {
+  padding: 72px var(--side);
+}
+.place > picture > img {
+  width: 100%;
+  height: auto;
+}
+.where {
+  margin-top: 40px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.address {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+}
+.address address {
+  font-style: normal;
+}
+.address button {
+  width: 44px;
+  height: 44px;
+}
+.maps {
+  display: flex;
+  margin-top: 20px;
+  background: var(--poster-black);
+  color: var(--poster-white);
+}
+.maps a {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.maps a:hover {
+  background: var(--poster-red);
+}
+.views {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.views::-webkit-scrollbar {
+  display: none;
+}
+.views img {
+  flex: 0 0 86%;
+  width: 86%;
+  height: auto;
+  scroll-snap-align: start;
+}
+
+/* 맺음 */
+.footer {
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--poster-red);
+  color: var(--poster-white);
+}
+.sign {
+  padding: 5cqw var(--side) 0;
+  font-family: var(--font-poster);
+  /* 이름 길이(--name, 글자 크기 1 일 때의 폭)에 맞춰 한 줄을 가득 채운다. */
+  font-size: min((100cqw - 2 * var(--side)) / var(--name), 24cqw);
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.facts {
+  display: grid;
+  gap: 22px;
+  padding: 40px var(--side) calc(40px + env(safe-area-inset-bottom));
+  font-size: 16px;
+  line-height: 1.7;
+}
+.facts a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+}
+.facts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.facts small {
+  display: block;
+  font-size: 14px;
+}
+.facts button {
+  justify-self: start;
+  min-height: 52px;
+  padding: 0 26px;
+  background: var(--poster-white);
+  color: var(--poster-black);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 휴대폰 아래 줄 */
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 25;
+  display: flex;
+  translate: 0 101%;
+  visibility: hidden;
+  transition:
+    translate 360ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 360ms;
+}
+.dock[data-shown='true'] {
+  translate: 0 0;
+  visibility: visible;
+}
+.dock > * {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: calc(60px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font-poster);
+  font-size: 30px;
+  line-height: 1;
+}
+.dock > a {
+  flex: 1.9;
+  background: var(--poster-red);
+  color: var(--poster-white);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+}
+.dock > [data-tone='red'] {
+  color: var(--poster-black);
+}
+/* 하루짜리 행사는 벽돌색 두 칸이 붙지 않게 한다. */
+.dock > button:only-of-type + a {
+  background: var(--poster-black);
+}
+
+@media (max-width: 899px) {
+  .page {
+    --strip: 56px;
+    --side: 20px;
+  }
+  .strip {
+    grid-template-columns: 1fr auto;
+    padding-right: var(--side);
+  }
+  .strip h1 {
+    font-size: 36px;
+  }
+  .strip > p {
+    font-size: 21px;
+  }
+  .strip nav {
+    display: none;
+  }
+  .rows {
+    font-size: 16px;
+  }
+  .guide > div,
+  .place > div {
+    padding-top: 56px;
+  }
+  .footer {
+    padding-bottom: 60px;
+  }
+}
+
+@media (min-width: 900px) {
+  .page {
+    --side: 32px;
+  }
+  .guide[data-photo='true'] {
+    grid-template-columns: 1fr 1fr;
+  }
+  .guide > img {
+    height: 100%;
+    object-fit: cover;
+  }
+  .guide > div {
+    padding: 88px clamp(32px, 6vw, 96px);
+  }
+  .place[data-photo='true'] {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+  }
+  .place > div {
+    align-self: center;
+    padding: 64px clamp(32px, 4vw, 64px) 64px var(--side);
+  }
+  .place > picture > img {
+    height: 100%;
+    object-fit: cover;
+  }
+  .views img {
+    flex: 1 1 0;
+    width: 0;
+  }
+  .facts {
+    grid-template-columns: 1.2fr 1fr 1.4fr auto;
+    align-items: start;
+    padding-top: 48px;
+  }
+  .facts a {
+    min-height: 0;
+  }
+  .dock {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .strip {
+    grid-template-columns: 1fr auto;
+  }
+  .strip > p {
+    display: none;
+  }
+}
+
+/* 포스터를 지나 흰 구간 위에 있을 때만 아래에 줄이 생긴다. */
+@supports (animation-timeline: scroll()) {
+  .strip {
+    animation: line linear both;
+    animation-timeline: scroll();
+    animation-range: 0 60px;
+  }
+}
+@keyframes line {
+  from {
+    box-shadow: 0 1px 0 rgb(15 15 15 / 0);
+  }
+  to {
+    box-shadow: 0 1px 0 rgb(15 15 15 / 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transition: none;
+  }
+}

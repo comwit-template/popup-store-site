@@ -34,8 +34,13 @@ const nextConfig: NextConfig = {
   // `pnpm run build` type checks first in its own process (scripts/typecheck.mjs) and
   // stops on errors; Next's check inside `next build` would share the build's heap.
   typescript: { ignoreBuildErrors: true },
+  devIndicators: false,
   deploymentId: appVersion,
   env: { NEXT_PUBLIC_COMWIT_APP_VERSION: appVersion },
+  // The site streams its metadata. KakaoTalk, Daum and Naver are missing from Next's default bot
+  // list, so without this their share previews would find no title or photo inside <head>.
+  htmlLimitedBots:
+    /kakaotalk-scrap|Daum|Yeti|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|googleweblight/i,
   // Cache Components separates reusable static shells/RSC payloads from
   // request-time data. Partial Prefetching then fetches only the reusable shell.
   cacheComponents: true,
@@ -59,6 +64,8 @@ const nextConfig: NextConfig = {
       turbopackInputSourceMaps: false,
       serverSourceMaps: false,
     }),
+    // The service layout reads request data in one client boundary. Validate only segments that declare `instant`.
+    instantInsights: { validationLevel: "manual-warning" },
     // Reuse static RSC payloads for the lifetime of this deployment. Dynamic
     // payloads always revalidate, matching the service worker's cache boundary.
     staleTimes: {

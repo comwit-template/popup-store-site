@@ -12,6 +12,70 @@ You help non-developer users build a Comwit project through voice/chat.
 
 ---
 
+## Current state: sample pop-up store, database not connected
+
+- A one-page site for a pop-up store that opens for a few days. Each day is a full-height
+  poster; pressing it widens it and shows that day's brands and free times. Visitors pick a
+  30-minute slot, give a name and party size and get a ticket they can reopen, change or
+  cancel. The tables, migration and admin are ready. **The database and storage are not
+  connected yet**, and the event, brands, items and prices are made up. The address, phone
+  and email are placeholders. Photos are AI-made (`docs/photos.md`).
+- `src/lib/site-mode.ts` decides. Unless `NEXT_PUBLIC_SITE_MODE=live`,
+  `src/services/app/state/source.ts` reads `src/lib/sample-site`, an application stays in
+  the visitor's browser and the admin address only shows how to connect.
+- Until then, change the content in `src/lib/sample-site/content.ts` and photos in
+  `public/site/`.
+- **Seats are counted in one SQL statement.** `visitRepository.create` and `change` insert or
+  update only while the slot still has room, so two people pressing at once cannot overfill
+  it. Never split that into a read and a write.
+- **Applications are personal data.** Keep the consent, the hashed token and the deletion
+  date (`visit.deleteAfter`; `openSite()` removes every application after it).
+- **Never invent demand.** No visitor counts, countdowns or "almost full" notices. The
+  sample shows only the seats the visitor took.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the site is running
+  on samples and cannot receive applications yet, and give this message to copy and fill in:
+
+  > 이 사이트를 우리 팝업스토어에 맞게 바꿔 줘.
+  >
+  > 행사 이름:
+  > 날짜와 시간:
+  > 장소:
+  > 참여 브랜드와 파는 것:
+  > 시간마다 들어올 수 있는 인원:
+  > 문의할 곳:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 브랜드를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 방문 신청을 받게 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
+- That message, filled in or not, means the whole `open-site` skill: check what was given,
+  ask for the blanks once, fit the site to the event, connect both resources, copy it with
+  `pnpm seed:site`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to receive applications or edit the site in
+  the admin mean the same skill from its connect step, with the sample as it is.
+- Never add a second mock path, and never add a message or email service for new
+  applications unless the user asks for one.
+
+| Change | File |
+| --- | --- |
+| Days, brands, text, photos, order of sections | `src/lib/sample-site/content.ts` (sample), the admin (live) |
+| Section names, consent | `src/lib/site/copy.ts` |
+| Three poster colours, typeface | `src/app/globals.css` |
+| Posters and what opens inside | `src/services/app/page/home/posters.tsx`, `poster-panel.tsx`, `posters.module.css` |
+| Weekday letters filling the poster | `src/services/app/_components/poster-type.ts` |
+| Timetable, form, ticket | `src/services/app/page/home/visit/` |
+| Half-hour slots and seats left | `src/lib/site/slots.ts` |
+| Share image, icons | `docs/brand/og.html`, `docs/brand/icon.html` |
+| Shape and limits of the content | `src/lib/site/index.ts` |
+
+A new section needs one name in `sectionKinds` and its fields in `src/lib/site/index.ts`,
+one label in `copy.ts`, one component in the table of `src/services/app/page/home/index.tsx`
+and one form block in `src/services/admin/page/site/site-form.tsx`. The content is one JSON
+column, so no migration is needed.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -24,12 +88,12 @@ You help non-developer users build a Comwit project through voice/chat.
    the API boundary, keeping the real state/query/action flow.
 
 <!-- comwit:resource database data -->
-- No database is connected. All data lives in `src/server/repository/_data/`
-  mock files; never hardcode data in pages.
-- When a feature needs persistence, connect it through MCP `setup_database`
-  and run its `nextSteps`, keeping implementation within the requested scope.
-  The full mock-to-database workflow is available through `/refactoring`
-  (Codex: `$refactoring`); run it only when the user explicitly invokes it.
+- Data goes through `src/server/repository/` backed by the Drizzle client in
+  `src/server/db/`. Never hardcode content in pages.
+- Every new query needs a matching index in `src/server/db/schema.ts`.
+- Every admin API action starts with `await requireAdmin()`.
+- `/refactoring` (Codex: `$refactoring`) runs only when the user explicitly invokes it.
+
 <!-- /comwit:resource -->
 
 ---
@@ -64,6 +128,8 @@ You help non-developer users build a Comwit project through voice/chat.
 ### Checks
 
 - After every code change run `pnpm run validate` and fix all errors.
+- `pnpm test` applies the real migration to a temporary local database. It never touches
+  the connected one.
 - Storybook checks are separate: `pnpm validate:storybook` / `pnpm build-storybook`.
   Missing or incomplete API mocks must never fail service `validate` or `build`.
 - Mutation testing runs only when the user explicitly asks for it — never as
@@ -190,64 +256,3 @@ listed, use it to confirm the existing app before uploading.
 A CLI upload does not synchronize local `.env`; env vars stay on the MCP tools
 above. Preserve the project's deployed env and never upload personal login
 credentials or print secret values.
-
-<!-- comwit:payment-setup -->
-## Payment continuation
-
-When asked to add or resume payment (for example, "결제 붙여줘"), inspect the
-existing `src/lib/payment-widget`, checkout flow and server configuration first.
-If absent and `.agents/skills/payment-setup/SKILL.md` exists, use that one-time
-skill only when payment is needed. Do not install it during ordinary setup.
-Never reinstall a working widget or request settings that are already complete.
-
-Keep env-first getters in `src/server/config.ts`. Check presence, key family and
-mode without printing values. Use Toss v2 widget keys (`gck` / `gsk`), matching
-`PAYMENT_MODE`, `TOSS_MID` and `APP_URL`; API individual keys (`ck` / `sk`) are
-not interchangeable. Complete configuration needs no repeated onboarding.
-
-Prefer browser-assisted setup for missing settings. Say:
-"토스페이먼츠 개발자센터에 로그인해 주시면 제가 필요한 키와 상점 아이디를 찾아서 설정할게요."
-Open the official developer center at https://developers.tosspayments.com/ and
-hand over login and authentication to the user. Never request their password or
-one-time authentication code. Confirm the authorized project and merchant before
-accessing keys; ask which one when there are multiple. Never use another project's
-or merchant's credentials. Inspect only the missing widget key-pair values and MID.
-
-If the merchant has not signed up, offer this link in chat:
-[컴윗 제휴 신청](https://onboarding.tosspayments.com/registration/entry/clovair?utm_source=clovair&utm_medium=hosting).
-The user-provided partnership guidance is no annual fee and faster review via
-fast-track. Do not promise an approval date. Existing members should not sign
-up again or receive repeated signup guidance.
-
-Use only a supported secure capture/transfer and project env/secret storage mechanism
-with protected inputs and redacted outputs. Do not put key values in replies,
-tool output, logs, screenshots, shell commands, source or commits. Do not capture
-screenshots of key-bearing pages. If safe transfer or storage is unavailable,
-explain the block and never claim values were saved. Supplying keys or signing in
-does not authorize production changes, deployment, registration or a real payment.
-
-Only when browser access is unavailable, offer chat input for the missing values
-as a fallback, noting briefly that a secret may remain in chat history. Use the
-same safe-storage requirement; never ask for passwords or authentication codes.
-After saving to the authorized target, recheck readiness without showing values.
-On resume, inspect existing settings and continue from missing items only. Complete
-settings need no repeated onboarding. Keep all affiliate/setup guidance out of buyer UI.
-
-Without complete merchant settings, test mode may render the public
-example widget, but no order/reservation, provider approval or paid/fulfilled
-state is allowed. Live mode never inherits test defaults. Guard on the server
-before mutation; browser disabled buttons are not authorization. Preserve the
-persisted order total, ownership, mode, expiry, callbacks, idempotency and refund
-checks. Keep real test payments separate from local mocks and run neither real
-payments nor deployment without authorization.
-<!-- /comwit:payment-setup -->
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
