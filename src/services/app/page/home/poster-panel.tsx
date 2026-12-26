@@ -30,11 +30,11 @@ export function PosterPanel({ day, index }: { day: EventDay; index: number }) {
       </ul>
       {isOn(content, 'visit') ? (
         <div className={styles.free}>
-          <h2>빈 시간</h2>
+          <h2>입장 시간</h2>
           <SlotGrid day={day} compact onPicked={() => goTo('apply')} />
         </div>
       ) : null}
-      <BrandDialog brand={shown} onClose={() => setShown(null)} />
+      <BrandDialog brand={shown} day={index} onClose={() => setShown(null)} />
     </div>
   )
 }

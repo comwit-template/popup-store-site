@@ -1,6 +1,7 @@
 import { action } from '@comwit/state'
 import { toast } from '@/lib/components/ui/toast'
 import { popup } from '@/lib/popup'
+import { sampleSite } from '@/lib/site-mode'
 import type { VisitInput } from '@/lib/site'
 import { visitApi } from '../../source'
 import { visit } from '../model'
@@ -51,8 +52,15 @@ export const applyActions = action<VisitActions>(({ state }) => {
       this.model.isReady = true
     }
 
+    showDate(date: string) {
+      this.model.shownDate = date
+      if (this.model.picked?.date !== date) this.pick(null)
+      if (this.model.ticket) this.model.isEditing = true
+    }
+
     pick(picked: Pick | null) {
       this.model.picked = picked
+      if (picked) this.model.shownDate = picked.date
       this.model.error = null
       if (picked && this.model.ticket) this.model.isEditing = true
     }
@@ -60,6 +68,7 @@ export const applyActions = action<VisitActions>(({ state }) => {
     edit(on: boolean) {
       const { ticket } = this.model
       this.model.isEditing = on
+      this.model.shownDate = ticket?.date ?? null
       this.model.error = null
       this.model.picked = on && ticket ? { date: ticket.date, time: ticket.time } : null
     }
@@ -78,7 +87,7 @@ export const applyActions = action<VisitActions>(({ state }) => {
         this.model.picked = null
       } catch (error) {
         this.model.error =
-          error instanceof Error ? error.message : '신청하지 못했어요. 다시 눌러 주세요.'
+          error instanceof Error ? error.message : '방문 신청을 저장하지 못했습니다. 다시 시도해 주세요.'
       } finally {
         this.model.isSending = false
       }
@@ -90,8 +99,10 @@ export const applyActions = action<VisitActions>(({ state }) => {
       const { token } = this.model
       if (!token) return
       const confirmed = await popup.confirm({
-        title: '신청을 취소할까요?',
-        description: '이름과 방문 시간이 모두 지워져요. 자리가 남아 있으면 다시 신청할 수 있어요.',
+        title: '방문 신청을 취소할까요?',
+        description: sampleSite
+          ? '이 브라우저에 저장한 입장권을 삭제합니다.'
+          : '이름과 입장 시간을 삭제합니다. 자리가 남아 있으면 다시 신청할 수 있습니다.',
         confirmText: '취소하기',
         cancelText: '그대로 두기',
         destructive: true,
@@ -100,7 +111,7 @@ export const applyActions = action<VisitActions>(({ state }) => {
       try {
         await visitApi.cancel(token)
       } catch {
-        toast.error('취소하지 못했어요. 잠시 뒤에 다시 눌러 주세요.')
+        toast.error('방문 신청을 취소하지 못했습니다. 잠시 후 다시 시도해 주세요.')
         return
       }
       keepToken(null)

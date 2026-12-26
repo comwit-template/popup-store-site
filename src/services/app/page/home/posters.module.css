@@ -81,6 +81,26 @@
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
+.foot > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+@container (width < 325px) {
+  .toggle span {
+    display: none;
+  }
+  .foot {
+    inset-inline: 12px;
+    font-size: 15px;
+  }
+}
 .foot svg {
   width: 26px;
   height: 26px;

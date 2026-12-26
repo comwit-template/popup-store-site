@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties } from 'react'
 import { PlusIcon } from '@comwit/ui/icons'
 import { Button } from '@/lib/components/ui/button'
-import { dayLabel, dayParts, dotDay, type EventDay } from '@/lib/site'
+import { dayLabel, dayParts, dotDay, isOn, type EventDay } from '@/lib/site'
 import { toneOf, useContent, wordFit } from '@/services/app/_components'
 import styles from './posters.module.css'
 import { PosterPanel } from './poster-panel'
@@ -66,6 +66,8 @@ function Poster({
   onToggle?(): void
 }) {
   const isOpen = state === 'open'
+  const hasVisit = isOn(useContent(), 'visit')
+  const label = isOpen ? '닫기' : hasVisit ? '브랜드·시간 보기' : '브랜드 보기'
   const panel = `day-${index}-panel`
   return (
     <article
@@ -83,7 +85,7 @@ function Poster({
         disabled={!onToggle}
         aria-expanded={isOpen}
         aria-controls={panel}
-        aria-label={`${dayLabel(day.date)}, ${day.title}${onToggle ? (isOpen ? '. 닫기' : '. 브랜드와 빈 시간 보기') : ''}`}
+        aria-label={`${dayLabel(day.date)}, ${day.title}${onToggle ? '. ' + label : ''}`}
         onClick={onToggle}
       >
         <DayArt day={day} eager />
@@ -95,7 +97,12 @@ function Poster({
         </span>
         <span className={styles.foot}>
           <span>{day.title}</span>
-          {onToggle ? <PlusIcon aria-hidden="true" /> : null}
+          {onToggle ? (
+            <span className={styles.toggle}>
+              <span>{label}</span>
+              <PlusIcon aria-hidden="true" />
+            </span>
+          ) : null}
         </span>
       </Button>
       <div id={panel} className={styles.panel} inert={!isOpen}>

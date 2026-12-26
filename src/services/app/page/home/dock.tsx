@@ -18,7 +18,7 @@ export function Dock({
   onOpen(index: number): void
 }) {
   const content = useContent()
-  const visit = useVisit((state) => ({ ticket: state.ticket }))
+  const visit = useVisit((state) => ({ ticket: state.ticket, isEditing: state.isEditing }))
   const [isShown, setShown] = useState(false)
   useEffect(() => {
     const check = () => {
@@ -53,7 +53,7 @@ export function Dock({
         </Button>
       ))}
       {isOn(content, 'visit') ? (
-        <Link href="#visit">{visit.ticket ? siteCopy.ticket : siteCopy.sections.visit}</Link>
+        <Link href="#visit">{visit.isEditing ? '입장 시간 변경' : visit.ticket ? siteCopy.ticket : siteCopy.sections.visit}</Link>
       ) : null}
     </div>
   )

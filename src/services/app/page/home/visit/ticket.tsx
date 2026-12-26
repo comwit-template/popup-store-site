@@ -45,7 +45,7 @@ export function Ticket({ ticket, canChange }: { ticket: VisitView; canChange: bo
         <div className={styles.stub}>
           <p className={styles.event}>
             <span>{event.name}</span>
-            <span>{ticket.code}</span>
+            <span>{sampleSite ? '체험용 · ' : null}{ticket.code}</span>
           </p>
           <h2 className={styles.time}>
             <span className="sr-only">내 입장권, {dayLabel(ticket.date)} </span>
@@ -61,7 +61,7 @@ export function Ticket({ ticket, canChange }: { ticket: VisitView; canChange: bo
               <dd>{ticket.party}명</dd>
             </div>
             <div>
-              <dt>들어오는 시간</dt>
+              <dt>입장 시간</dt>
               <dd className={styles.hours}>
                 {ticket.time} – {slotEnd(ticket.time)}
               </dd>
@@ -76,8 +76,11 @@ export function Ticket({ ticket, canChange }: { ticket: VisitView; canChange: bo
       <div className={styles.actions}>
         {canChange ? (
           <>
-            <Button variant="plain" size="none" onClick={() => visit.actions.edit(true)}>
-              시간 바꾸기
+            <Button variant="plain" size="none" onClick={() => {
+                visit.actions.edit(true)
+                goTo('visit')
+              }}>
+              입장 시간 변경
             </Button>
             <Button variant="plain" size="none" onClick={() => visit.actions.cancel()}>
               신청 취소
@@ -91,17 +94,17 @@ export function Ticket({ ticket, canChange }: { ticket: VisitView; canChange: bo
             onClick={() =>
               copyText(
                 `${location.origin}${location.pathname}#ticket=${visit.token}`,
-                '입장권 주소를 복사했어요. 이 주소로는 누구나 바꿀 수 있어요.',
+                '입장권 링크를 복사했습니다. 링크를 가진 사람은 누구나 신청을 변경하거나 취소할 수 있습니다.',
               )
             }
           >
-            입장권 주소 복사
+            입장권 링크 복사
           </Button>
         )}
         <p>
           {sampleSite
-            ? '견본이라 이 브라우저에만 남아 있고 실제로 접수되지 않아요.'
-            : '이 휴대폰에서 사이트를 다시 열면 입장권이 나와요.'}
+            ? '이 브라우저에만 저장합니다. 실제 입장에는 사용할 수 없습니다.'
+            : '같은 브라우저에서 사이트를 다시 열면 내 입장권을 확인할 수 있습니다.'}
         </p>
       </div>
     </div>

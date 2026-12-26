@@ -33,7 +33,7 @@ export function PlaceSection() {
               variant="plain"
               size="none"
               aria-label="주소 복사하기"
-              onClick={() => copyText(place.address, '주소를 복사했어요.')}
+              onClick={() => copyText(place.address, '행사장 주소를 복사했습니다.')}
             >
               <CopyIcon />
             </Button>

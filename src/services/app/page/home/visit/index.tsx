@@ -1,8 +1,11 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
+import { Button } from '@/lib/components/ui/button'
 import { dayLabel, siteCopy } from '@/lib/site'
 import { toneOf, useContent, useNow } from '@/services/app/_components'
 import { useVisit } from '@/services/app/state/visit'
+import { goTo } from '../go-to'
 import { Ticket } from './ticket'
 import { Timetable } from './timetable'
 import { VisitForm } from './visit-form'
@@ -17,7 +20,15 @@ export function VisitSection() {
     picked: state.picked,
     isEditing: state.isEditing,
     isReady: state.isReady,
+    actions: state.actions,
   }))
+  const showingTicket = Boolean(visit.ticket && !visit.isEditing)
+  const wasShowingTicket = useRef(showingTicket)
+  useEffect(() => {
+    // 포스터에서 시간을 고르면 신청서로 바로 이동하므로 시간표로 되돌리지 않는다.
+    if (wasShowingTicket.current && !showingTicket && !visit.picked) goTo('visit')
+    wasShowingTicket.current = showingTicket
+  }, [showingTicket, visit.picked])
   const last = days.at(-1)!
   const isOver = now !== null && now >= `${last.date}T${last.close}`
   if (visit.ticket && !visit.isEditing) return <Ticket ticket={visit.ticket} canChange={!isOver} />
@@ -25,8 +36,8 @@ export function VisitSection() {
   return (
     <div aria-busy={!visit.isReady}>
       <div className={styles.head}>
-        <h2>{visit.isEditing ? '시간 바꾸기' : siteCopy.sections.visit}</h2>
-        <p>{isOver ? `${dayLabel(last.date)}에 끝났어요.` : settings.note}</p>
+        <h2>{visit.isEditing ? '입장 시간 변경' : siteCopy.sections.visit}</h2>
+        <p>{isOver ? `${dayLabel(last.date)}에 행사를 마쳤습니다.` : settings.note}</p>
       </div>
       {isOver ? null : (
         <>
@@ -39,7 +50,19 @@ export function VisitSection() {
                 ticket={visit.ticket}
               />
             ) : (
-              <p className={styles.empty}>들어올 시간을 골라 주세요.</p>
+              <div className={styles.empty}>
+                입장 시간을 선택해 주세요.
+                {visit.isEditing ? (
+                  <Button
+                    variant="plain"
+                    size="none"
+                    className={styles.back}
+                    onClick={() => visit.actions.edit(false)}
+                  >
+                    내 입장권으로 돌아가기
+                  </Button>
+                ) : null}
+              </div>
             )}
           </div>
         </>

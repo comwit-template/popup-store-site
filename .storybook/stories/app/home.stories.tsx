@@ -32,7 +32,7 @@ export const Default: Story = { name: '기본' }
 export const Opened: Story = {
   name: '포스터 열기',
   play: async ({ canvasElement }) => {
-    const face = (await within(canvasElement).findAllByRole('button', { name: /빈 시간 보기/ }))[0]
+    const face = (await within(canvasElement).findAllByRole('button', { name: /브랜드·시간 보기/ }))[0]
     await userEvent.click(face)
     await expect(face).toHaveAttribute('aria-expanded', 'true')
   },
@@ -53,7 +53,7 @@ export const Applied: Story = {
       expect.objectContaining({ date: first.date, time: times[1], party: 2, name: '김손님' }),
       null,
     )
-    await expect(await section.findByRole('button', { name: '시간 바꾸기' })).toBeVisible()
+    await expect(await section.findByRole('button', { name: '입장 시간 변경' })).toBeVisible()
   },
 }
 export const Full: Story = {

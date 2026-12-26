@@ -30,7 +30,7 @@ export function SlotGrid({
       {daySlots(day, visit.taken.data, { mine: visit.ticket, now }).map(({ time, left, isClosed }) => {
         const isFull = isKnown && left === 0
         const isPicked = visit.picked?.date === day.date && visit.picked?.time === time
-        const seats = isClosed ? '쉬는 시간' : isFull ? '마감' : isKnown ? `${left}자리` : '\u00a0'
+        const seats = isClosed ? '신청 불가' : isFull ? '마감' : isKnown ? `${left}자리` : '\u00a0'
         return (
           <Button
             key={time}

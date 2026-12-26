@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
 import { Button } from '@/lib/components/ui/button'
 import { dayLabel, dayParts, dotDay } from '@/lib/site'
 import { toneOf, useContent, wordFit } from '@/services/app/_components'
@@ -11,10 +11,8 @@ import styles from './visit.module.css'
 /** 요일마다 한 칸씩. PC는 나란히, 휴대폰은 요일을 눌러 하루씩 본다. */
 export function Timetable() {
   const { days } = useContent()
-  const visit = useVisit((state) => ({ picked: state.picked }))
-  const [chosen, setChosen] = useState<string | null>(null)
-  // 요일을 직접 누르기 전에는 고른 시간의 요일을 보여 준다.
-  const shown = chosen ?? visit.picked?.date ?? days[0].date
+  const visit = useVisit((state) => ({ shownDate: state.shownDate, actions: state.actions }))
+  const shown = visit.shownDate ?? days[0].date
   return (
     <div className={styles.table} style={{ '--count': days.length } as CSSProperties}>
       {days.length > 1 ? (
@@ -27,7 +25,7 @@ export function Timetable() {
               data-tone={toneOf(index)}
               aria-pressed={day.date === shown}
               aria-label={dayLabel(day.date)}
-              onClick={() => setChosen(day.date)}
+              onClick={() => visit.actions.showDate(day.date)}
             >
               {dayParts(day.date).short}
               <span>{dotDay(day.date)}</span>
@@ -43,6 +41,7 @@ export function Timetable() {
             className={styles.day}
             data-tone={toneOf(index)}
             data-shown={day.date === shown}
+            data-selected={day.date === visit.shownDate}
           >
             <h3 aria-label={dayLabel(day.date)}>
               <span style={wordFit(short)}>{short}</span>

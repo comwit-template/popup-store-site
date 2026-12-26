@@ -244,6 +244,13 @@
 }
 
 @media (max-width: 899px) {
+  .form {
+    gap: 24px;
+    padding-block: 28px 36px;
+  }
+  .fields {
+    gap: 20px;
+  }
   .tabs button[aria-pressed='false'] {
     height: 64px;
     align-self: end;
@@ -266,6 +273,9 @@
   .day {
     display: block;
     padding: 22px 0 28px;
+  }
+  .day[data-selected='true'] {
+    box-shadow: inset 0 5px var(--text);
   }
   .day h3 {
     display: flex;

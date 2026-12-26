@@ -104,6 +104,32 @@
   text-align: center;
 }
 
+@media (max-width: 899px) {
+  .wrap {
+    padding-top: 16px;
+  }
+  .picture {
+    width: min(100%, 32svh);
+    margin-inline: auto;
+  }
+  .stub {
+    padding: 16px;
+  }
+  .stub dl {
+    margin-top: 18px;
+    gap: 10px 16px;
+  }
+  .event {
+    font-size: 22px;
+  }
+  .actions {
+    margin-top: 16px;
+  }
+  .actions p {
+    margin-top: 12px;
+  }
+}
+
 @media (min-width: 900px) {
   .wrap {
     padding: 72px var(--side) 112px;

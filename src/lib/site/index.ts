@@ -122,9 +122,9 @@ export type UploadType = z.infer<typeof uploadType>
 export const visitSchema = z.object({
   date,
   time: z.string('시간을 골라 주세요.').regex(/^\d{2}:\d{2}$/, '시간을 골라 주세요.'),
-  party: z.number('몇 분인지 골라 주세요.').int().min(1, '몇 분인지 골라 주세요.').max(10),
-  name: z.string().trim().min(1, '이름을 적어 주세요.').max(20, '20자까지 쓸 수 있어요.'),
-  agreed: z.literal(true, '동의가 필요해요.'),
+  party: z.number('방문 인원을 선택해 주세요.').int().min(1, '방문 인원을 선택해 주세요.').max(10),
+  name: z.string().trim().min(1, '이름을 적어 주세요.').max(20, '이름은 20자까지 입력할 수 있습니다.'),
+  agreed: z.literal(true, '개인정보 수집에 동의해 주세요.'),
 })
 export type VisitInput = z.infer<typeof visitSchema>
 /** 입장권에 나오는 내용. */

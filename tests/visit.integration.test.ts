@@ -71,12 +71,12 @@ it('신청하고, 다시 열어 시간을 바꾸고, 취소할 수 있다', asyn
 
 it('자리가 모자라면 받지 않고, 내 자리 안에서는 인원을 늘릴 수 있다', async () => {
   const mine = await visit.apply(input, null)
-  await expect(visit.apply({ ...input, party: 2 }, null)).rejects.toThrow('자리가 찼어요')
+  await expect(visit.apply({ ...input, party: 2 }, null)).rejects.toThrow('자리가 부족합니다')
   await visit.apply({ ...input, party: 4 }, mine.token)
-  await expect(visit.apply({ ...input, party: 1 }, null)).rejects.toThrow('자리가 찼어요')
+  await expect(visit.apply({ ...input, party: 1 }, null)).rejects.toThrow('자리가 부족합니다')
   // 옮길 칸이 찼으면 전에 잡은 자리는 그대로다.
   await visit.apply({ ...input, time: '16:00', party: 4 }, null)
-  await expect(visit.apply({ ...input, time: '16:00', party: 1 }, mine.token)).rejects.toThrow('찼어요')
+  await expect(visit.apply({ ...input, time: '16:00', party: 1 }, mine.token)).rejects.toThrow('부족합니다')
   expect(await visit.find(mine.token)).toMatchObject({ time: '14:30', party: 4 })
 })
 
@@ -98,11 +98,11 @@ it('없는 날, 칸이 아닌 시간, 쉬는 시간, 지난 시간은 받지 않
     { time: '15:00' },
     { date: '2030-05-04', time: '17:00' },
   ])
-    await expect(visit.apply({ ...input, ...wrong }, null), JSON.stringify(wrong)).rejects.toThrow('신청할 수 없어요')
+    await expect(visit.apply({ ...input, ...wrong }, null), JSON.stringify(wrong)).rejects.toThrow('신청할 수 없습니다')
   vi.setSystemTime(new Date('2030-05-03T05:29:00Z'))
   await visit.apply({ ...input, party: 1 }, null)
   vi.setSystemTime(new Date('2030-05-03T05:30:00Z'))
-  await expect(visit.apply({ ...input, party: 1 }, null)).rejects.toThrow('신청할 수 없어요')
+  await expect(visit.apply({ ...input, party: 1 }, null)).rejects.toThrow('신청할 수 없습니다')
 })
 
 it('구간을 끄면 받지 않고, 한 번에 정한 인원까지만 받는다', async () => {
@@ -112,7 +112,7 @@ it('구간을 끄면 받지 않고, 한 번에 정한 인원까지만 받는다'
     ...content,
     sections: content.sections.map((item) => (item.kind === 'visit' ? { ...item, on: false } : item)),
   })
-  await expect(visit.apply(input, null)).rejects.toThrow('받지 않아요')
+  await expect(visit.apply(input, null)).rejects.toThrow('받지 않습니다')
 })
 
 it('열쇠를 DB에 그대로 두지 않고, 모르는 열쇠로는 볼 수도 바꿀 수도 없다', async () => {
@@ -168,7 +168,7 @@ it('잘못된 내용과 한꺼번에 몰리는 장난 신청을 막는다', asyn
     await expect(visit.apply({ ...input, ...wrong } as VisitInput, null)).rejects.toThrow('다시 확인')
   const { token } = await visit.apply({ ...input, party: 1 }, null)
   vi.spyOn(visitRepository, 'countSince').mockResolvedValue(600)
-  await expect(visit.apply({ ...input, party: 1 }, null)).rejects.toThrow('몰렸어요')
+  await expect(visit.apply({ ...input, party: 1 }, null)).rejects.toThrow('신청이 많습니다')
   // 이미 신청한 사람은 그때도 바꿀 수 있다.
   await visit.apply({ ...input, party: 2 }, token)
 })

@@ -46,7 +46,7 @@ export function VisitForm({ picked, ticket }: { picked: Pick; ticket: VisitView 
     const found = !parsed.success
       ? parsed.error.issues[0].message
       : parsed.data.party > left
-        ? `이 시간에는 ${left}자리만 남았어요.`
+        ? `남은 자리는 ${left}석입니다. 인원이나 입장 시간을 변경해 주세요.`
         : null
     setError(found)
     if (parsed.success && !found) await visit.actions.apply(parsed.data)
@@ -63,7 +63,7 @@ export function VisitForm({ picked, ticket }: { picked: Pick; ticket: VisitView 
       </p>
       <div className={styles.fields}>
         <fieldset className={styles.party}>
-          <legend>몇 분이 오시나요?</legend>
+          <legend>방문 인원 (최대 {settings.maxParty}명)</legend>
           <div>
             {Array.from({ length: settings.maxParty }, (_, index) => index + 1).map((count) => (
               <Button
@@ -89,7 +89,8 @@ export function VisitForm({ picked, ticket }: { picked: Pick; ticket: VisitView 
             bare
             value={name}
             maxLength={20}
-            autoComplete="name"
+            autoComplete={sampleSite ? 'off' : 'name'}
+            placeholder={sampleSite ? '가명을 입력해 주세요' : undefined}
             onChange={(event) => {
               setName(event.target.value)
               setError(null)
@@ -108,16 +109,22 @@ export function VisitForm({ picked, ticket }: { picked: Pick; ticket: VisitView 
           />
           {consent.label}
         </label>
-        <dl className={styles.consent}>
-          {[...consent.rows, [consent.until, fullDayLabel(settings.deleteAfter)]].map(
-            ([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ),
-          )}
-        </dl>
+        {sampleSite ? (
+          <p className={styles.small}>
+            입력한 정보는 이 브라우저에만 저장합니다. 주최 측에 전송하지 않으며 실제 신청은 접수하지 않습니다.
+          </p>
+        ) : (
+          <dl className={styles.consent}>
+            {[...consent.rows, [consent.until, fullDayLabel(settings.deleteAfter)]].map(
+              ([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ),
+            )}
+          </dl>
+        )}
         {message ? (
           <p role="alert" className={styles.error}>
             {message}
@@ -130,7 +137,13 @@ export function VisitForm({ picked, ticket }: { picked: Pick; ticket: VisitView 
           className={styles.send}
           disabled={visit.isSending}
         >
-          {visit.isSending ? '자리를 잡는 중…' : ticket ? '이 시간으로 바꾸기' : '입장권 받기'}
+          {visit.isSending
+            ? '저장 중…'
+            : ticket
+              ? '변경 내용 저장'
+              : sampleSite
+                ? '체험용 입장권 받기'
+                : '입장권 받기'}
         </Button>
         {ticket ? (
           <Button
@@ -139,11 +152,8 @@ export function VisitForm({ picked, ticket }: { picked: Pick; ticket: VisitView 
             className={styles.back}
             onClick={() => visit.actions.edit(false)}
           >
-            바꾸지 않고 돌아가기
+            변경 없이 내 입장권으로 돌아가기
           </Button>
-        ) : null}
-        {sampleSite ? (
-          <p className={styles.small}>견본이라 신청은 이 브라우저에만 남고 실제로 접수되지 않아요.</p>
         ) : null}
       </div>
     </form>

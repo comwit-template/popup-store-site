@@ -67,7 +67,7 @@ export function BrandsSection() {
           </li>
         ))}
       </ul>
-      <BrandDialog brand={shown} onClose={() => setShown(null)} />
+      <BrandDialog brand={shown} day={day} onClose={() => setShown(null)} />
     </>
   )
 }

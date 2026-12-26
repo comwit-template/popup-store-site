@@ -4,17 +4,25 @@ import { useState } from 'react'
 import { XIcon } from '@comwit/ui/icons'
 import { Button } from '@/lib/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/lib/components/ui/dialog'
-import { dayLabel, isOn, type Brand } from '@/lib/site'
+import { dayLabel, isOn, siteCopy, type Brand } from '@/lib/site'
 import { Picture, useContent } from '@/services/app/_components'
+import { useVisit } from '@/services/app/state/visit'
 import styles from './brands.module.css'
 import { goTo } from './go-to'
 
 /** 브랜드 하나. 사진과 파는 것, 나오는 날. */
-export function BrandDialog({ brand, onClose }: { brand: Brand | null; onClose(): void }) {
+export function BrandDialog({ brand, day, onClose }: {
+  brand: Brand | null
+  day: number | null
+  onClose(): void
+}) {
   // 닫히는 동안에도 내용이 남아 있게 마지막 브랜드를 들고 있는다.
   const [last, setLast] = useState(brand)
   if (brand && brand !== last) setLast(brand)
   const content = useContent()
+  const visit = useVisit((state) => ({ actions: state.actions }))
+  const first = content.days.findIndex((_, index) => last?.days.includes(index))
+  const preferred = content.days[day ?? first]
   return (
     <Dialog open={brand !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent showCloseButton={false} glassVariant="frosted" className={styles.dialog}>
@@ -46,18 +54,19 @@ export function BrandDialog({ brand, onClose }: { brand: Brand | null; onClose()
                     <span key={index}>{dayLabel(content.days[index].date)}</span>
                   ))}
               </p>
-              {isOn(content, 'visit') ? (
+              {preferred && isOn(content, 'visit') ? (
                 <Button
                   variant="plain"
                   size="none"
                   className={styles.go}
                   onClick={() => {
+                    visit.actions.showDate(preferred.date)
                     onClose()
                     // 창이 닫히며 화면 잠금이 풀린 다음 내려간다.
                     setTimeout(() => goTo('visit'), 260)
                   }}
                 >
-                  방문 시간 고르기
+                  {siteCopy.selectTime}
                 </Button>
               ) : null}
             </div>
